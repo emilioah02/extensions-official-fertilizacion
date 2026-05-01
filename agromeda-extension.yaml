@@ -1,0 +1,67 @@
+schema_version: "1.0"
+name: fertilizacion
+version: 1.0.0
+publisher: agromeda
+display_name:
+  es: Fertilización
+  en: Fertilization
+description:
+  es: Formulador de fertilización por extracción de nutrientes y análisis de suelo, con soporte hidropónico y orgánico.
+  en: Fertilization formulator from nutrient uptake plus soil analysis, with hydroponic and organic flows.
+license: Proprietary
+repository_url: https://github.com/Agromeda/extensions-official-fertilizacion
+categories: [soils_nutrition, phytotechnics]
+min_app_version: "2.0.0"
+target_size_kb_max: 3072
+permissions:
+  - read:active_parcel
+  - read:milpa_history
+  - write:activity_log
+  - ai_edit:invoke
+  - ai_chat:context
+  - storage:local
+pricing:
+  model: freemium
+  tier_required: Free
+contributes:
+  sidebar_entries:
+    - id: fertilizer_main
+      label: { es: Fertilización, en: Fertilization }
+      icon: science_outlined
+      route: /fertilizacion
+      order: 60
+  screens:
+    - id: fertilizer_router
+      route: /fertilizacion
+      runtime: declarative
+      entry: ui/router.yaml
+    - id: fertilizer_soil
+      route: /fertilizacion/suelo/:parcelId
+      runtime: declarative
+      entry: ui/soil_form.yaml
+    - id: fertilizer_hydroponic
+      route: /fertilizacion/hidroponia/:parcelId
+      runtime: declarative
+      entry: ui/hydroponic.yaml
+    - id: fertilizer_organic
+      route: /fertilizacion/organica/:parcelId
+      runtime: declarative
+      entry: ui/organic.yaml
+  milpa_topics:
+    - knowledge/extraccion-cultivo.milpa-pack.yaml
+    - knowledge/correccion-suelo.milpa-pack.yaml
+    - knowledge/regional-compost-recipe.milpa-pack.yaml
+  calculators:
+    - id: fertilizer_dose_v1
+      runtime: wasm
+      entry: wasm/fertilizer_dose.wasm
+      inputs:
+        - { name: crop_type, type: string }
+        - { name: yield_target_t_ha, type: number }
+        - { name: soil_n_mg_kg, type: number }
+        - { name: soil_p_mg_kg, type: number }
+        - { name: soil_k_mg_kg, type: number }
+      outputs:
+        - { name: n_kg_ha, type: number }
+        - { name: p2o5_kg_ha, type: number }
+        - { name: k2o_kg_ha, type: number }
